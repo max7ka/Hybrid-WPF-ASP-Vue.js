@@ -1,0 +1,44 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Controllers\**" />
+    <EmbeddedResource Remove="Controllers\**" />
+    <None Remove="Controllers\**" />
+    <Page Remove="Controllers\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>  
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3065.39" />
+  </ItemGroup>  
+
+  <ItemGroup>
+    <ProjectReference Include="..\ServerAspnet\ServerAspnet.csproj" />
+  </ItemGroup>
+
+	<Target Name="BuildReactApp" BeforeTargets="BeforeBuild" Condition="'$(Configuration)' == 'Release'">
+		<RemoveDir Directories="bin\Release\net9.0-windows\wwwroot" Condition="Exists('bin\Release\net9.0-windows\wwwroot')" />
+
+		<Message Importance="high" Text="Vue App buil..." />
+		<Exec Command="npm install" WorkingDirectory="../ClientVue" />
+		<Exec Command="npm run build" WorkingDirectory="../ClientVue" />
+		<ItemGroup>
+			<ReactBuildFiles Include="../ClientVue/dist/**" />
+		</ItemGroup>
+
+		<MakeDir Directories="bin\Release\net9.0-windows\wwwroot" />
+		<Copy SourceFiles="@(ReactBuildFiles)" DestinationFiles="@(ReactBuildFiles->'bin\Release\net9.0-windows\wwwroot\%(RecursiveDir)%(Filename)%(Extension)')" />
+	</Target>
+
+</Project>
